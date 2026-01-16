@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Metallic Camera Button</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-top: 50px;
+        background: #111;
+        color: #fff;
+      }
+
+      /* Metallic button container */
+      .metal-button {
+        position: relative;
+        width: 300px;
+        height: 75px;
+        border-radius: 100px;
+        background: linear-gradient(to bottom, #f2f2f2 0%, #f7f7f7 100%);
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      /* Glossy reflection layer */
+      .metal-button::after {
+        content: "";
+        padding: 20px;
+        position: absolute;
+        background-color: #fff;
+      }
+      .metal-button::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 215, 0, 0.4),
+          rgba(255, 215, 0, 0.4)
+        );
+        backdrop-filter: blur(4px);
+        box-shadow: 10 10 10 rgba(255, 215, 0, 0.5);
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      /* Video inside button */
+      .metal-button video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: contrast(2) brightness(1);
+        transform: scaleX(-1); /* Mirror video */
+      }
+
+      /* Button text overlay */
+      .label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        letter-spacing: 1px;
+        color: #111;
+        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.6);
+        z-index: 3;
+        pointer-events: none;
+      }
+      .camera-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+
+        background: linear-gradient(
+            120deg,
+            rgba(255, 255, 255, 0.55) 0%,
+            rgba(255, 255, 255, 0.55) 30%,
+            rgba(255, 255, 255, 0.55) 50%,
+            rgba(255, 255, 255, 0.52) 70%,
+            rgba(255, 255, 255, 0.56) 100%
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.35),
+            rgba(0, 0, 0, 0.35)
+          );
+
+        mix-blend-mode: overlay;
+        border-radius: 12px;
+      }
+      .camera-overlay {
+        background-size: 200% 100%;
+        animation: metalSweep 3s linear infinite;
+      }
+
+      @keyframes metalSweep {
+        0% {
+          background-position: -100% 0;
+        }
+        100% {
+          background-position: 100% 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>Metallic Camera Button</h2>
+
+    <div class="metal-button" onclick="startCamera()">
+      <video id="camera" autoplay playsinline muted></video>
+      <div class="camera-overlay"></div>
+      <div class="label">CAMERA</div>
+    </div>
+
+    <script>
+      const video = document.getElementById("camera");
+      let streamStarted = false;
+
+      async function startCamera() {
+        if (streamStarted) return;
+        alert("Requesting camera access...");
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
+          video.srcObject = stream;
+          streamStarted = true;
+        } catch (error) {
+          console.error("Camera error:", error);
+          alert("Camera access denied or unavailable.");
+        }
+      }
+    </script>
+  </body>
+</html>
